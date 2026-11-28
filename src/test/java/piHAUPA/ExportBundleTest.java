@@ -26,6 +26,10 @@ public final class ExportBundleTest {
                     && stepTxt.contains("CÓ re-scan toàn bộ dữ liệu"),
                     "TXT phải ghi rõ hai vế Eq.(12) và lý do quyết định từng batch.");
             String stepCsv = ExportBundle.reportCsv(input, tight, "paper-example.txt");
+            require(stepCsv.startsWith("\uFEFFstep,batch,"),
+                    "CSV must start with a UTF-8 BOM so Excel detects Vietnamese correctly.");
+            require(stepCsv.contains("Bước 1 - Đọc dữ liệu"),
+                    "CSV must preserve Vietnamese text.");
             require(stepCsv.equals(ExportBundle.reportCsv(input.externalUtilities(), tight, "paper-example.txt")),
                     "CSV xuất từ cache phải trùng CSV xuất từ dữ liệu gốc.");
             for (int step = 1; step <= 5; step++)
@@ -58,6 +62,8 @@ public final class ExportBundleTest {
             require(txt.contains("Original=") && txt.contains("Tight="),
                     "TXT must compare both policies.");
             String csv = Files.readString(output.resolve("bao-cao.csv"), StandardCharsets.UTF_8);
+            require(csv.startsWith("\uFEFFsection,batch,"),
+                    "Comparison CSV must preserve the UTF-8 BOM when written to disk.");
             require(csv.contains("tightEq12Left") && csv.contains("DB2")
                     && csv.contains("84.000000"), "CSV must include formulas and final AU.");
             require(!Files.exists(output.resolve("BAO_CAO.html")), "Export must not create HTML.");

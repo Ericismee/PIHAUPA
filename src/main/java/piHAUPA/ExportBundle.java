@@ -136,7 +136,8 @@ public final class ExportBundle {
 
     /** CSV dùng cùng số liệu đã phân tích; không cần parse hay mine lại input. */
     public static String reportCsv(Map<String, Double> externalUtilities, AnalysisReport report, String sourceName) {
-        StringBuilder csv = new StringBuilder("step,batch,metric,pattern,type,value,unit,description\n");
+        // Excel uses the BOM to recognize UTF-8 when a CSV is opened directly.
+        StringBuilder csv = new StringBuilder("\uFEFFstep,batch,metric,pattern,type,value,unit,description\n");
         AnalysisReport.BatchView last = report.batches().get(report.batches().size() - 1);
         stepRow(csv, "SUMMARY", "ALL", "source", "", "", safeSource(sourceName), "", "Tên tệp đầu vào");
         stepRow(csv, "SUMMARY", "ALL", "Su", "", "", n(report.upperThreshold()), "ratio", "Ngưỡng trên do người dùng chọn");
@@ -309,7 +310,7 @@ public final class ExportBundle {
     public static String reportCsv(InputData input, ComparisonReport comparison, String sourceName) {
         AnalysisReport tight = comparison.tight();
         AnalysisReport original = comparison.original();
-        StringBuilder csv = new StringBuilder("section,batch,metric,pattern,type,value,unit,originalEq5,tightEq6,description\n");
+        StringBuilder csv = new StringBuilder("\uFEFFsection,batch,metric,pattern,type,value,unit,originalEq5,tightEq6,description\n");
         row(csv, "input", "", "source", "", "", safeSource(sourceName), "", "", "", "Input file name");
         row(csv, "input", "", "Su", "", "", n(input.upperThreshold()), "ratio", "", "", "Upper threshold");
         row(csv, "input", "", "Sl", "", "", n(input.lowerThreshold()), "ratio", "", "", "Lower threshold");
